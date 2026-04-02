@@ -20,27 +20,45 @@ A Chrome DevTools extension for debugging HTTP and GraphQL network requests.
 
 ## Install
 
+### From Chrome Web Store
+
+*Coming soon*
+
 ### From Source
 
+**Prerequisites:** [Node.js](https://nodejs.org/) (v18+) and [pnpm](https://pnpm.io/)
+
 ```bash
+git clone https://github.com/khanakia/http-lens.git
+cd http-lens
 pnpm install
 pnpm build
 ```
 
 1. Open `chrome://extensions`
-2. Enable **Developer mode**
+2. Enable **Developer mode** (top-right toggle)
 3. Click **Load unpacked** → select the `dist` folder
 4. Open DevTools (F12) on any page → click the **HTTP Lens** tab
 
 ## Development
 
 ```bash
+pnpm install
 pnpm dev
 ```
 
 This runs Vite in watch mode with auto-reload. Save any file and the extension + panel reload automatically. Captured requests are preserved across reloads via `chrome.storage.session`.
 
-See [docs/DEV-RELOAD.md](docs/DEV-RELOAD.md) for how auto-reload works.
+See [docs/DEV-RELOAD.md](docs/DEV-RELOAD.md) for how the auto-reload system works.
+
+## Build for Chrome Web Store
+
+```bash
+pnpm build
+cd dist && zip -r ../http-lens.zip .
+```
+
+Upload `http-lens.zip` to the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole).
 
 ## Tech Stack
 
@@ -51,10 +69,33 @@ See [docs/DEV-RELOAD.md](docs/DEV-RELOAD.md) for how auto-reload works.
 - Vite 6
 - Chrome Manifest V3
 
+## Project Structure
+
+```
+http-lens/
+├── public/              # Static assets (manifest, devtools entry, icons)
+├── src/
+│   ├── background/      # Service worker (replay + dev reload)
+│   ├── panel/           # React app (DevTools panel UI)
+│   │   ├── components/  # UI components
+│   │   ├── hooks/       # React hooks (network capture, filter, diff)
+│   │   ├── stores/      # Zustand store
+│   │   ├── types/       # TypeScript interfaces
+│   │   └── utils/       # Utilities (GraphQL, replay, cURL, diff, export/import)
+│   └── styles/          # Tailwind entry
+├── docs/                # Technical documentation
+└── vite.config.ts       # Build config with auto-reload plugin
+```
+
 ## Documentation
 
-- [Architecture & Technical Docs](docs/ARCHITECTURE.md) — full project structure, data model, component tree, build config, gotchas
+- [Architecture & Technical Docs](docs/ARCHITECTURE.md) — full project structure, data model, component tree, build config, Chrome extension gotchas
 - [Dev Auto-Reload System](docs/DEV-RELOAD.md) — how the WebSocket-based dev reload works
+- [Chrome Web Store Listing](docs/STORE-LISTING.md) — store description, privacy info, publishing steps
+
+## Privacy
+
+HTTP Lens does not collect, transmit, or store any data externally. All captured network data stays entirely within your browser. See [privacy.html](privacy.html) for the full privacy policy.
 
 ## License
 

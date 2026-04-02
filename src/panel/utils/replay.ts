@@ -8,14 +8,35 @@ export interface ReplayResponse {
   duration: number;
 }
 
+// Request host permission for the target URL's origin.
+// Uses optional_host_permissions so the extension doesn't need broad access upfront.
+// Chrome prompts the user to grant access on first replay to a new origin.
+async function ensureHostPermission(url: string): Promise<void> {
+  try {
+    const origin = new URL(url).origin + "/*";
+    const granted = await chrome.permissions.request({
+      origins: [origin],
+    });
+    if (!granted) {
+      throw new Error(`Permission denied for ${new URL(url).hostname}. Allow access to replay.`);
+    }
+  } catch (err) {
+    if (err instanceof Error) throw err;
+    throw new Error("Failed to request host permission.");
+  }
+}
+
 export async function replayRequest(
   request: NetworkRequest
 ): Promise<ReplayResponse> {
+  if (!chrome?.runtime?.sendMessage) {
+    throw new Error("Extension runtime disconnected. Close and reopen DevTools.");
+  }
+
+  // Request permission for this origin before replaying
+  await ensureHostPermission(request.url);
+
   return new Promise((resolve, reject) => {
-    if (!chrome?.runtime?.sendMessage) {
-      reject(new Error("Extension runtime disconnected. Close and reopen DevTools."));
-      return;
-    }
     chrome.runtime.sendMessage(
       {
         type: "REPLAY_REQUEST",
